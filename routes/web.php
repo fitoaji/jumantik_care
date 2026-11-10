@@ -1,12 +1,23 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\PemeriksaanController;
 use App\Http\Controllers\KetuaJumantikController;
 use App\Http\Controllers\SupabasePasswordRecoveryController;
+use App\Http\Controllers\EnkripsiController;
+
+use App\Http\Controllers\Api\TokenController;
+use App\Http\Controllers\Api\PemeriksaanApiController;
+
+
+// ==========================================
+// HALAMAN UTAMA
+// ==========================================
 
 Route::inertia('/', 'Welcome')->name('home');
+
 
 // ==========================================
 // SUPABASE PASSWORD RECOVERY
@@ -27,19 +38,37 @@ Route::post('/password/recovery/update', [
     'updatePassword'
 ])->name('password.recovery.update');
 
+
+// ==========================================
+// API TOKEN
+// ==========================================
+
+Route::post(
+    '/api/token',
+    [TokenController::class, 'store']
+)->middleware('auth')->name('api.token.store');
+
+
 // ==========================================
 // AUTHENTICATED ROUTES
 // ==========================================
 
 Route::middleware(['auth'])->group(function () {
 
-    // Dashboard
+    // ======================================
+    // DASHBOARD
+    // ======================================
+
     Route::get(
         '/dashboard',
         DashboardController::class
     )->name('dashboard');
 
-    // Pemeriksaan
+
+    // ======================================
+    // PEMERIKSAAN
+    // ======================================
+
     Route::get(
         '/pemeriksaan',
         [PemeriksaanController::class, 'index']
@@ -55,7 +84,9 @@ Route::middleware(['auth'])->group(function () {
         [PemeriksaanController::class, 'store']
     )->name('pemeriksaan.store');
 
+
     // Perbaikan laporan Petugas
+
     Route::get(
         '/pemeriksaan/revisi/{tanggal}',
         [PemeriksaanController::class, 'editRevision']
@@ -65,6 +96,7 @@ Route::middleware(['auth'])->group(function () {
         '/pemeriksaan/revisi',
         [PemeriksaanController::class, 'updateRevision']
     )->name('pemeriksaan.revisi.update');
+
 
     // ======================================
     // KETUA JUMANTIK
@@ -89,6 +121,39 @@ Route::middleware(['auth'])->group(function () {
                 [KetuaJumantikController::class, 'revise']
             )->name('laporan.revise');
         });
+
+
+    // ======================================
+    // ENKRIPSI DAN DEKRIPSI
+    // ======================================
+
+    Route::get(
+        '/uji-enkripsi',
+        [EnkripsiController::class, 'index']
+    )->name('enkripsi.index');
+
+    Route::post(
+        '/uji-enkripsi',
+        [EnkripsiController::class, 'store']
+    )->name('enkripsi.store');
+
+    Route::get(
+        '/uji-enkripsi/hasil/{id}',
+        [EnkripsiController::class, 'show']
+    )->name('enkripsi.show');
+
 });
+
+
+// ==========================================
+// API PEMERIKSAAN - SANCTUM
+// ==========================================
+
+require __DIR__.'/api.php';
+
+
+// ==========================================
+// SETTINGS
+// ==========================================
 
 require __DIR__.'/settings.php';
